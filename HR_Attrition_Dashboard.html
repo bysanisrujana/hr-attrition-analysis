@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Employee Attrition Analysis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eceef1; --panel:#ffffff; --ink:#161f28; --muted:#6a7482;
+    --risk:#c0472b; --safe:#2b7a6f; --amber:#c99a3b; --hair:#e4e7ec;
+    --shadow:0 1px 2px rgba(20,30,40,.04),0 4px 16px rgba(20,30,40,.06);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Inter",system-ui,sans-serif;line-height:1.5;
+    -webkit-font-smoothing:antialiased;padding:32px 20px 64px}
+  .wrap{max-width:1120px;margin:0 auto}
+  .num{font-family:"Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+  h1{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:30px;
+    letter-spacing:-.02em;margin:0 0 4px}
+  .eyebrow{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--muted);margin-bottom:14px}
+  .sub{color:var(--muted);font-size:14px;max-width:640px;margin:0}
+  .hero{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;margin:26px 0 16px}
+  @media(max-width:760px){.hero{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--hair);border-radius:14px;
+    padding:22px 24px;box-shadow:var(--shadow)}
+  .bigstat{display:flex;align-items:baseline;gap:14px}
+  .bigstat .n{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:62px;
+    line-height:1;color:var(--risk);letter-spacing:-.03em}
+  .bigstat .lab{font-size:14px;color:var(--muted)}
+  .split{display:flex;gap:26px;margin-top:18px;padding-top:16px;border-top:1px solid var(--hair)}
+  .split div span{display:block}
+  .split .k{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:22px}
+  .split .t{font-size:12px;color:var(--muted);margin-top:2px}
+  .combo{background:linear-gradient(135deg,#c0472b,#a53b22);color:#fff;border:none}
+  .combo .tag{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+  .combo .n{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:52px;line-height:1;margin:8px 0 6px;letter-spacing:-.03em}
+  .combo p{margin:0;font-size:13.5px;opacity:.95;line-height:1.45}
+  .section-h{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:13px;
+    letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+    margin:34px 0 4px;display:flex;align-items:center;gap:10px}
+  .section-h:after{content:"";flex:1;height:1px;background:var(--hair)}
+  .legend{font-size:12px;color:var(--muted);margin:10px 0 18px;display:flex;gap:18px;flex-wrap:wrap}
+  .legend b{font-weight:500}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:middle}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}}
+  .chart h3{margin:0 0 2px;font-size:15px;font-weight:600}
+  .chart .cap{font-size:12px;color:var(--muted);margin:0 0 16px}
+  .row{display:grid;grid-template-columns:96px 1fr 48px;align-items:center;gap:10px;margin:9px 0}
+  .row .rl{font-size:12.5px;color:var(--ink);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .track{position:relative;height:22px;background:#f1f3f6;border-radius:5px;overflow:hidden}
+  .bar{height:100%;border-radius:5px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+  .row .rv{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:13px;font-variant-numeric:tabular-nums}
+  .bench{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--amber);z-index:2}
+  .foot{margin-top:14px;font-size:11px;color:var(--muted);text-align:right}
+  .recs{background:var(--panel);border:1px solid var(--hair);border-radius:14px;
+    padding:8px 26px;box-shadow:var(--shadow)}
+  .rec{display:flex;gap:16px;padding:18px 0;border-bottom:1px solid var(--hair)}
+  .rec:last-child{border-bottom:none}
+  .rec .idx{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:15px;color:var(--risk);
+    min-width:26px}
+  .rec .body b{display:block;font-size:14.5px;margin-bottom:3px}
+  .rec .body span{font-size:13px;color:var(--muted)}
+  .pagefoot{text-align:center;color:var(--muted);font-size:12px;margin-top:34px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">HR Analytics &middot; Retention Study</div>
+  <h1>Why Employees Leave</h1>
+  <p class="sub">An analysis of 1,470 employee records identifying the factors most linked to attrition, and where retention effort will pay off most. Benchmark line marks the company-wide average.</p>
+
+  <div class="hero">
+    <div class="card">
+      <div class="bigstat"><span class="n num">OVR%</span><span class="lab">of employees left the company<br>(attrition rate)</span></div>
+      <div class="split">
+        <div><span class="k num" style="color:var(--risk)">LEFTN</span><span class="t">Left</span></div>
+        <div><span class="k num" style="color:var(--safe)">STAYN</span><span class="t">Stayed</span></div>
+        <div><span class="k num">INCGAP</span><span class="t">Median pay gap (left vs stayed)</span></div>
+      </div>
+    </div>
+    <div class="card combo">
+      <div class="tag">Highest-risk group</div>
+      <div class="n num">COMBO%</div>
+      <p><b>Overtime + below-median pay.</b> Employees in this group (COMBON people) leave at more than 2.5&times; the company average &mdash; the single clearest warning sign in the data.</p>
+    </div>
+  </div>
+
+  <div class="section-h">Attrition rate by factor</div>
+  <div class="legend">
+    <span><span class="dot" style="background:var(--risk)"></span><b>Higher risk (above average)</b></span>
+    <span><span class="dot" style="background:var(--safe)"></span><b>Lower risk (below average)</b></span>
+    <span><span class="dot" style="background:var(--amber)"></span><b>Company average (OVR%)</b></span>
+  </div>
+  <div class="grid" id="grid"></div>
+
+  <div class="section-h">What the company should do</div>
+  <div class="recs" id="recs"></div>
+
+  <div class="pagefoot">Source: IBM HR Analytics Employee Attrition dataset (1,470 records). Analysis: SQL &amp; Python &middot; Visualization built from cleaned data.</div>
+</div>
+
+<script>
+const D = {"overall": 16.1, "total": 1470, "left": 237, "stayed": 1233, "overtime": [{"label": "Yes", "rate": 30.5, "n": 416}, {"label": "No", "rate": 10.4, "n": 1054}], "combo_rate": 43.1, "combo_n": 202, "marital": [{"label": "Single", "rate": 25.5, "n": 470}, {"label": "Married", "rate": 12.5, "n": 673}, {"label": "Divorced", "rate": 10.1, "n": 327}], "travel": [{"label": "Travel_Frequently", "rate": 24.9, "n": 277}, {"label": "Travel_Rarely", "rate": 15.0, "n": 1043}, {"label": "Non-Travel", "rate": 8.0, "n": 150}], "joblevel": [{"label": "1", "rate": 26.3, "n": 543}, {"label": "2", "rate": 9.7, "n": 534}, {"label": "3", "rate": 14.7, "n": 218}, {"label": "4", "rate": 4.7, "n": 106}, {"label": "5", "rate": 7.2, "n": 69}], "jobsat": [{"label": "1", "rate": 22.8, "n": 289}, {"label": "2", "rate": 16.4, "n": 280}, {"label": "3", "rate": 16.5, "n": 442}, {"label": "4", "rate": 11.3, "n": 459}], "wlb": [{"label": "1", "rate": 31.2, "n": 80}, {"label": "2", "rate": 16.9, "n": 344}, {"label": "3", "rate": 14.2, "n": 893}, {"label": "4", "rate": 17.6, "n": 153}], "tenure": [{"label": "0-1 yr", "rate": 34.9, "n": 215}, {"label": "2 yrs", "rate": 21.3, "n": 127}, {"label": "3-5 yrs", "rate": 13.8, "n": 434}, {"label": "6-10 yrs", "rate": 12.3, "n": 448}, {"label": "10+ yrs", "rate": 8.1, "n": 246}], "age": [{"label": "18-25", "rate": 35.8, "n": 123}, {"label": "26-35", "rate": 19.1, "n": 606}, {"label": "36-45", "rate": 9.2, "n": 468}, {"label": "46-60", "rate": 12.5, "n": 273}], "dist": [{"label": "0-5 km", "rate": 13.8, "n": 632}, {"label": "6-10 km", "rate": 14.5, "n": 394}, {"label": "11-20 km", "rate": 20.0, "n": 240}, {"label": "20+ km", "rate": 22.1, "n": 204}], "dept": [{"label": "Human Resources", "rate": 19.0, "n": 63}, {"label": "Research & Development", "rate": 13.8, "n": 961}, {"label": "Sales", "rate": 20.6, "n": 446}], "income_left": 3202, "income_stay": 5204};
+const OVERALL = D.overall, SCALE = 45;
+document.querySelectorAll('.num').forEach(e=>{
+  e.innerHTML = e.innerHTML
+    .replace('OVR%', OVERALL+'%')
+    .replace('LEFTN', D.left)
+    .replace('STAYN', D.stayed)
+    .replace('INCGAP', '$'+(D.income_stay-D.income_left).toLocaleString())
+    .replace('COMBO%', D.combo_rate+'%')
+    .replace('COMBON', D.combo_n);
+});
+document.body.innerHTML = document.body.innerHTML.replace('COMBON people', D.combo_n+' people').replace('(OVR%)','('+OVERALL+'%)');
+
+const charts = [
+  ['Overtime','Working overtime is the strongest single driver','overtime',
+     {'Yes':'Overtime','No':'None'}],
+  ['Tenure at company','Risk is highest in the first two years','tenure',null],
+  ['Age group','Younger employees leave far more often','age',null],
+  ['Marital status','Single employees leave at twice the married rate','marital',
+     {'Single':'Single','Married':'Married','Divorced':'Divorced'}],
+  ['Business travel','Frequent travel raises attrition sharply','travel',
+     {'Travel_Frequently':'Frequent','Travel_Rarely':'Rare','Non-Travel':'None'}],
+  ['Job level','Entry-level roles carry the most risk','joblevel',
+     {'1':'Level 1','2':'Level 2','3':'Level 3','4':'Level 4','5':'Level 5'}],
+  ['Job satisfaction','Lowest-satisfaction staff leave twice as often','jobsat',
+     {'1':'Very low','2':'Low','3':'High','4':'Very high'}],
+  ['Work-life balance','Poor balance is a clear red flag','wlb',
+     {'1':'Bad','2':'Fair','3':'Good','4':'Best'}],
+  ['Distance from home','Longer commutes lift attrition','dist',null],
+  ['Department','Sales and HR run above average','dept',
+     {'Human Resources':'HR','Research & Development':'R&D','Sales':'Sales'}],
+];
+
+function renderChart([title,cap,key,relabel]){
+  const items = D[key];
+  let rows = items.map(it=>{
+    const above = it.rate >= OVERALL;
+    const col = above ? 'var(--risk)' : 'var(--safe)';
+    const w = Math.min(it.rate/SCALE*100,100);
+    const bench = Math.min(OVERALL/SCALE*100,100);
+    const lab = relabel && relabel[it.label] ? relabel[it.label] : it.label;
+    return `<div class="row">
+      <div class="rl" title="${lab}">${lab}</div>
+      <div class="track"><div class="bench" style="left:${bench}%"></div>
+        <div class="bar" data-w="${w}" style="width:0;background:${col}"></div></div>
+      <div class="rv" style="color:${col}">${it.rate}%</div>
+    </div>`;
+  }).join('');
+  return `<div class="card chart"><h3>${title}</h3><p class="cap">${cap}</p>${rows}
+    <div class="foot">n = ${items.reduce((a,b)=>a+b.n,0).toLocaleString()} employees</div></div>`;
+}
+document.getElementById('grid').innerHTML = charts.map(renderChart).join('');
+
+const recs = [
+  ['01','Fix the overtime + low-pay trap','The 43% group is where losses concentrate. Cap sustained overtime and review pay for below-median staff who regularly work extra hours.'],
+  ['02','Protect the first two years','Attrition peaks at 35% in year one. Strengthen onboarding, early check-ins, and mentoring for new and entry-level hires.'],
+  ['03','Target young and entry-level talent','Under-25s and Level-1 employees leave 2&times; the average. Build clear early-career growth paths and promotion visibility.'],
+  ['04','Rebalance heavy travel and workloads','Frequent travellers and those reporting poor work-life balance leave far more. Redistribute travel and monitor balance scores.'],
+  ['05','Act on low satisfaction scores early','Satisfaction and work-life ratings predict exits before they happen. Use them as an early-warning list for manager follow-up.'],
+];
+document.getElementById('recs').innerHTML = recs.map(r=>
+  `<div class="rec"><div class="idx num">${r[0]}</div><div class="body"><b>${r[1]}</b><span>${r[2]}</span></div></div>`).join('');
+
+requestAnimationFrame(()=>setTimeout(()=>{
+  document.querySelectorAll('.bar').forEach(b=>b.style.width=b.dataset.w+'%');
+},60));
+</script>
+</body>
+</html>
